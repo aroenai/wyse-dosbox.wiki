@@ -145,6 +145,63 @@ if [ ! -z ${_openapp} ]; then
 fi
 ```
 
+# Build and install DOSBox-Staging
+These instructions are taken from the [main dosbox-staging Github page](https://github.com/dosbox-staging/dosbox-staging/) and [Build.md](https://github.com/dosbox-staging/dosbox-staging/blob/main/BUILD.md). These pages may have more up to date information, this section is only intended for reference.
+
+## Get the DOSBox sources
+
+Clone the repository:
+``` shell
+git clone https://github.com/dosbox-staging/dosbox-staging.git
+```
+
+Install the Debian dependencies:
+``` shell
+sudo apt install ccache build-essential libasound2-dev libatomic1 libpng-dev libsdl2-dev libsdl2-net-dev libopusfile-dev libfluidsynth-dev libslirp-dev libspeexdsp-dev libxi-dev meson -y
+```
+
+## Compile and install DOSBox
+
+This example assumes the repository was cloned into `~/dosbox-staging`, adjust any commands to suite your needs.
+``` shell
+cd ~/dosbox-staging
+CCACHE_COMPRESS=true
+CCACHE_COMPRESSLEVEL=6
+CCACHE_SLOPPINESS="pch_defines,time_macros"
+meson setup build
+meson compile -C build
+cd ./build
+sudo meson install
+sudo strip /usr/local/bin/dosbox
+```
+
+# Build and install ScummVM
+These instructions are taken from the [ScummVM wiki](https://wiki.scummvm.org/index.php?title=Compiling_ScummVM/GCC). This page may have more up to date information, this section is only intended for reference.
+
+## Get the ScummVM sources
+
+Clone the repository:
+``` shell
+git clone https://github.com/scummvm/scummvm.git
+```
+
+Install the Debian dependencies:
+``` shell
+sudo apt install g++ make git nasm libsdl2-dev libsdl2-net-dev liba52-dev libjpeg62-turbo-dev libmpeg2-4-dev libogg-dev libvorbis-dev libflac-dev libmad0-dev libpng-dev libtheora-dev libfaad-dev libfluidsynth-dev libfreetype6-dev zlib1g-dev libfribidi-dev libgif-dev libcurl4-openssl-dev libgtk-3-dev libspeechd-dev libsndio-dev libvpx-dev libmikmod-dev -y
+```
+
+## Compile and install ScummVM
+
+This example assumes the repository was cloned into `~/scummvm`, adjust any commands to suite your needs.
+``` shell
+cd ~/scummvm
+CXX=clang++ ./configure
+make clean
+make -j6
+sudo make install
+sudo strip /usr/local/bin/scummvm
+```
+
 ---
 [Packard Bell Mini]: https://molten.pw/packard.htm
 [Install Debian on Dell Wyse 3040]: https://wiki.debian.org/InstallingDebianOn/Dell/Wyse%203040
