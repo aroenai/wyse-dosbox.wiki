@@ -202,6 +202,16 @@ sudo make install
 sudo strip /usr/local/bin/scummvm
 ```
 
+# Setup the boot menu
+Normally the system will boot straight into DOSBox, this menu will appear once `exit` is typed at the DOSBox prompt.
+
+A copy of this file can be found here: [menu.sh](../../blob/main/scripts/menu.sh)
+
+``` shell
+nano ~/menu.sh
+chmod +x ~/menu.sh
+```
+
 ---
 [Packard Bell Mini]: https://molten.pw/packard.htm
 [Install Debian on Dell Wyse 3040]: https://wiki.debian.org/InstallingDebianOn/Dell/Wyse%203040
