@@ -53,6 +53,85 @@ Save the file with **Ctrl-O** and close with **Ctrl-X**
 **#**`sed -i "s/newuuid/$(blkid -s UUID -o value /dev/sdxY)/" /target/etc/fstab`
 * Validate the new value was written:  
 **#**`cat /target/etc/fstab`
+* Mount the remaining partitions to `/target`:  
+**#**`mount /dev/sdxY /target/boot`  
+**#**`mount -o umask=0077 /dev/sdxY /target/boot/efi`
+* Verify the partitions are mounted to the correct locations with **#**`df -hT` and **#**`exit` when complete to return to the Debian setup
+* Complete the setup steps for **Install the base system**, **Configure the package manager**, and **Select and install software**. Clear selections for any desktop environments and only select `SSH server` and `standard system utilities`.
+* Under **Install the GRUB boot loader**, select **Yes** when prompted to **Force GRUB installation to the EFI removable media path**.
+* **Finish the installation** when prompted.
+
+## Dell Wyse 3040 Hardware Specific
+
+* Install the drivers for the front 3.5 mm audio jack:  
+**#**`sudo apt install firmware-intel-sound`
+* Resolve issues with HSUART DMA hangs on shutdown or restart:  
+**#**`sudo nano /etc/modprobe.d/wyse_blacklist.conf`
+> blacklist dw_dmac_core  
+> install dw_dmac /bin/true  
+> install dw_dmac_core /bin/true
+* Reload the systemd modules:  
+**#**`sudo systemctl restart systemd-modules-load.service`
+* Update the `initramfs`:  
+**#**`sudo update-initramfs -u`
+* Reboot to confirm the hang issues are not present:  
+**#**`sudo reboot`
+
+## Debian Post Install Setup
+
+* Install any missing updates:  
+**#**`sudo apt update && sudo apt upgrade -y`
+* Complete F2FS configuration and quiet boot:  
+**#**`sudo apt install f2fs-tools`  
+**#**`sudo nano /etc/defaults/grub`  
+Update the following values:
+> GRUB_TIMEOUT=0  
+> GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3 udev.log_level=3 rootflags=atgc splash"
+
+**#**`sudo nano /etc/fstab`  
+Update the `/` f2fs options line to include `atgc,gc_merge`, ie.
+> compress_algorithm=zstd:6,compress_chksum,atgc,gc_merge,lazytime
+
+**#**`sudo nano /etc/grub.d/10_linux`  
+Modify `quiet_boot="0"` to `quiet_boot="1"`  
+Update the GRUB loader:  
+**#**`sudo update-grub`
+* Install dependencies:  
+**#**`sudo apt install git xorg xinit dbus-x11 plymouth plymouth-themes alsa-utils dialog openbox python3-xdg xdg-utils samba cifs-utils -y`
+* Allow changes to ALSA:  
+**#**`sudo usermod -a -G audio dosbox`
+* Configure automatic login:  
+**#**`sudo mkdir /etc/systemd/system/getty@tty2.service.d`  
+**#**`sudo nano /etc/systemd/system/getty@tty2.service.d/override.conf`
+> [Service]  
+> ExecStart=  
+> ExecStart=-/sbin/agetty --skip-login --nonewline --noissue --autologin dosbox %I $TERM  
+> Type=idle
+* Disable Message of the day:  
+**#**`touch ~/.hushlogin`
+* Give the **dosbox** account permissions to shutdown and restart without password prompts:  
+**#**`sudo nano /etc/sudoers.d/powerctl`  
+> dosbox ALL=(ALL) NOPASSWD: /sbin/poweroff, /sbin/reboot, /sbin/shutdown
+
+**#**`sudo chmod 0440 /etc/sudoers.d/powerctl`  
+**#**`sudo visudo -c`
+* Disable GDM from running at boot:  
+**#**`sudo systemctl set-default multi-user`
+* Setup Plymouth:  
+**#**`sudo -i`  
+**#**`echo FRAMEBUFFER=y > /etc/initramfs-tools/conf.d/splash`  
+**#**`exit`  
+**#**`sudo plymouth-set-default-theme -R bgrt`  
+**TODO: GRUB is not flicker free in this setup, black screen present during load.**
+* Prepare profile for Openbox:  
+**#**`echo 'exec openbox-session' > ~/.xsession`  
+**#**`mkdir -p ~/.config/openbox`  
+**#**`nano ~/.config/openbox/autostart`
+> _openapp=\`cat "$HOME/._openapp"\`  
+> if [ ! -z ${_openapp} ]; then  
+> &nbsp;&nbsp;$_openapp  
+> &nbsp;&nbsp;openbox --exit  
+> fi
 
 ---
 [Packard Bell Mini]: https://molten.pw/packard.htm
