@@ -67,9 +67,11 @@ Save the file with **Ctrl-O** and close with **Ctrl-X**
 **#**`sudo apt install firmware-intel-sound`
 * Resolve issues with HSUART DMA hangs on shutdown or restart:  
 **#**`sudo nano /etc/modprobe.d/wyse_blacklist.conf`
-> blacklist dw_dmac_core  
-> install dw_dmac /bin/true  
-> install dw_dmac_core /bin/true
+``` shell
+blacklist dw_dmac_core
+install dw_dmac /bin/true
+install dw_dmac_core /bin/true
+```
 * Reload the systemd modules:  
 **#**`sudo systemctl restart systemd-modules-load.service`
 * Update the `initramfs`:  
@@ -85,12 +87,16 @@ Save the file with **Ctrl-O** and close with **Ctrl-X**
 **#**`sudo apt install f2fs-tools`  
 **#**`sudo nano /etc/defaults/grub`  
 Update the following values:
-> GRUB_TIMEOUT=0  
-> GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3 udev.log_level=3 rootflags=atgc splash"
+``` shell
+GRUB_TIMEOUT=0
+GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3 udev.log_level=3 rootflags=atgc splash"
+```
 
 **#**`sudo nano /etc/fstab`  
 Update the `/` f2fs options line to include `atgc,gc_merge`, ie.
-> compress_algorithm=zstd:6,compress_chksum,atgc,gc_merge,lazytime
+``` shell
+compress_algorithm=zstd:6,compress_chksum,atgc,gc_merge,lazytime
+```
 
 **#**`sudo nano /etc/grub.d/10_linux`  
 Modify `quiet_boot="0"` to `quiet_boot="1"`  
@@ -102,16 +108,20 @@ Update the GRUB loader:
 **#**`sudo usermod -a -G audio dosbox`
 * Configure automatic login:  
 **#**`sudo mkdir /etc/systemd/system/getty@tty2.service.d`  
-**#**`sudo nano /etc/systemd/system/getty@tty2.service.d/override.conf`
-> [Service]  
-> ExecStart=  
-> ExecStart=-/sbin/agetty --skip-login --nonewline --noissue --autologin dosbox %I $TERM  
-> Type=idle
+**#**`sudo nano /etc/systemd/system/getty@tty2.service.d/override.conf`  
+``` shell
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --skip-login --nonewline --noissue --autologin dosbox %I $TERM
+Type=idle
+```
 * Disable Message of the day:  
 **#**`touch ~/.hushlogin`
 * Give the **dosbox** account permissions to shutdown and restart without password prompts:  
 **#**`sudo nano /etc/sudoers.d/powerctl`  
-> dosbox ALL=(ALL) NOPASSWD: /sbin/poweroff, /sbin/reboot, /sbin/shutdown
+``` shell
+dosbox ALL=(ALL) NOPASSWD: /sbin/poweroff, /sbin/reboot, /sbin/shutdown
+```
 
 **#**`sudo chmod 0440 /etc/sudoers.d/powerctl`  
 **#**`sudo visudo -c`
@@ -126,12 +136,14 @@ Update the GRUB loader:
 * Prepare profile for Openbox:  
 **#**`echo 'exec openbox-session' > ~/.xsession`  
 **#**`mkdir -p ~/.config/openbox`  
-**#**`nano ~/.config/openbox/autostart`
-> _openapp=\`cat "$HOME/._openapp"\`  
-> if [ ! -z ${_openapp} ]; then  
-> &nbsp;&nbsp;$_openapp  
-> &nbsp;&nbsp;openbox --exit  
-> fi
+**#**`nano ~/.config/openbox/autostart`  
+``` shell
+_openapp=`cat "$HOME/._openapp"`
+if [ ! -z ${_openapp} ]; then
+  $_openapp
+  openbox --exit
+fi
+```
 
 ---
 [Packard Bell Mini]: https://molten.pw/packard.htm
