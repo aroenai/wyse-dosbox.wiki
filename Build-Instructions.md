@@ -1,7 +1,7 @@
 # Overview
 This project was originally inspired by [Packard Bell Mini], but I didn't like the idea of wasting resources on a full installation of Windows. DOSBox and ScummVM were written for cross platform compatibility, surely this should be possible on a barebones Linux install! Unfortunately, finding information on this topic yielded guides that were either missing information or make less than secure changes to the underlying OS.
 
-## Debian Installation
+# Debian Installation
 
 Fortunately, the Dell Wyse 3040 thin client I'm targeting is already listed as supported hardware on Debian's wiki but in my case I'll be booting from an external USB flash drive for a bit more flexibility than the internal 16 GB internal eMMC storage. I'm using the Debian 12 ("Bookwork") 12.5.0 stable release [amd64 netboot image].
 
@@ -61,7 +61,7 @@ Save the file with **Ctrl-O** and close with **Ctrl-X**
 * Under **Install the GRUB boot loader**, select **Yes** when prompted to **Force GRUB installation to the EFI removable media path**.
 * **Finish the installation** when prompted.
 
-## Dell Wyse 3040 Hardware Specific
+# Dell Wyse 3040 Hardware Specific
 
 * Install the drivers for the front 3.5 mm audio jack:  
 **#**`sudo apt install firmware-intel-sound`
@@ -79,7 +79,7 @@ install dw_dmac_core /bin/true
 * Reboot to confirm the hang issues are not present:  
 **#**`sudo reboot`
 
-## Debian Post Install Setup
+# Debian Post Install Setup
 
 * Install any missing updates:  
 **#**`sudo apt update && sudo apt upgrade -y`
