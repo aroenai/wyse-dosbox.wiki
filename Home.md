@@ -109,8 +109,8 @@ Update the GRUB loader:
 * Allow changes to ALSA:  
 **#**`sudo usermod -a -G audio dosbox`
 * Configure automatic login:  
-**#**`sudo mkdir /etc/systemd/system/getty@tty2.service.d`  
-**#**`sudo nano /etc/systemd/system/getty@tty2.service.d/override.conf`  
+**#**`sudo mkdir /etc/systemd/system/getty@tty1.service.d`  
+**#**`sudo nano /etc/systemd/system/getty@tty1.service.d/override.conf`  
 ``` shell
 [Service]
 ExecStart=
