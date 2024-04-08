@@ -106,7 +106,7 @@ Modify `quiet_boot="0"` to `quiet_boot="1"`
 Update the GRUB loader:  
 **#**`sudo update-grub`
 * Install dependencies:  
-**#**`sudo apt install git xorg xinit dbus-x11 plymouth plymouth-themes alsa-utils dialog openbox python3-xdg xdg-utils samba cifs-utils -y`
+**#**`sudo apt install git xorg xinit dbus-x11 plymouth plymouth-themes alsa-utils dialog openbox python3-xdg xdg-utils samba cifs-utils curl -y`
 * Allow changes to ALSA:  
 **#**`sudo usermod -a -G audio dosbox`
 * Configure automatic login:  
@@ -211,7 +211,7 @@ Normally the system will boot straight into DOSBox, this menu will appear once `
 A copy of this file can be found here: [menu.sh](../../blob/main/scripts/menu.sh)
 
 ``` shell
-nano ~/menu.sh
+curl -LJO --output-dir ~/ https://github.com/aroenai/wyse-dosbox/raw/main/scripts/menu.sh
 chmod +x ~/menu.sh
 ```
 
