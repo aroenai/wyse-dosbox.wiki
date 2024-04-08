@@ -31,7 +31,7 @@ Choose **All files in one partition (recommended for new users)**, but do not wr
 **#**`cp -a /target /target-copy`
 * Unmount the original `/target` mount point (the `/` partition)  
 **#**`umount /target`
-* Install the `f2fs-utils-udeb` package for access to `mkfs.f2fs` from the Debian installer  
+* Install the `f2fs-tools-udeb` package for access to `mkfs.f2fs` from the Debian installer  
 **#**`anna-install f2fs-tools-udeb`
 * Format the `/` partition as F2FS (substitute `/dev/sdxY` with the identifier for `/target` noted previously):  
 **#**`mkfs.f2fs -f -O extra_attr,inode_checksum,sb_checksum,compression /dev/sdxY`
