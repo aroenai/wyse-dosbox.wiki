@@ -14,7 +14,9 @@ The **Expert Install** mode will pause at each step to allow for manual changes,
 * Complete the installation steps for **Choose language**, **Configure the keyboard**, and **Detect and mount installation media**.
 * For the next step (**Load installer components from installation media**), move the cursor to `f2fs-modules` and press space to select the module for loading.
 * Proceed through the additional installation steps. *Domain name* can be kept blank, for **Allow login as root** select **No** under **Set up users and password** so proper `Sudo` permissions are configured. This guide assumes the user account name is **dosbox**.
-* For the **Partition disks** step, select **Guided - use entire disk**, proceed and choose **All files in one partition (recommended for new users)**, but don't write the changes to disk yet.
+* For the **Partition disks** step, select **Guided - use entire disk**  
+Choose the disk to partition - `mmcblk0` will be the internal eMMC storage (typically 8 GB or 16 GB for the Dell Wyse 3040), `sda` or `sdb` may display as the installation media or any additional USB flash drives attached.  
+Choose **All files in one partition (recommended for new users)**, but do not write changes to the disk yet.
 * Select the `/` partition formatted as ext4 and choose **Delete the partition**
 * Select the *FREE SPACE* from the space that was just cleared and **Create a new partition** with a size of **512 MB** at the beginning of the space. Choose **Ext4** with the mount point set to `/boot`. Choose **Done setting up the partition** when complete
 * Select the *FREE SPACE* option again and **Create a new partition**. Leave the default size option, or type **max** to fill the remaining space, all other defaults may be kept but the mount point should remain `/` (root). Choose **Done setting up the partition** when complete
@@ -30,7 +32,7 @@ The **Expert Install** mode will pause at each step to allow for manual changes,
 * Unmount the original `/target` mount point (the `/` partition)  
 **#**`umount /target`
 * Install the `f2fs-utils-udeb` package for access to `mkfs.f2fs` from the Debian installer  
-**#**`anna-install f2fs-utils-udeb`
+**#**`anna-install f2fs-tools-udeb`
 * Format the `/` partition as F2FS (substitute `/dev/sdxY` with the identifier for `/target` noted previously):  
 **#**`mkfs.f2fs -f -O extra_attr,inode_checksum,sb_checksum,compression /dev/sdxY`
 * Mount the new F2FS partition as `/target`  
