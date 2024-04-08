@@ -154,7 +154,7 @@ These instructions are taken from the [main dosbox-staging Github page](https://
 
 Clone the repository:
 ``` shell
-git clone https://github.com/dosbox-staging/dosbox-staging.git
+git clone https://github.com/dosbox-staging/dosbox-staging.git ~/dosbox-staging
 ```
 
 Install the Debian dependencies:
@@ -184,7 +184,7 @@ These instructions are taken from the [ScummVM wiki](https://wiki.scummvm.org/in
 
 Clone the repository:
 ``` shell
-git clone https://github.com/scummvm/scummvm.git
+git clone https://github.com/scummvm/scummvm.git ~/scummvm
 ```
 
 Install the Debian dependencies:
