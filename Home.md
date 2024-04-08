@@ -1,5 +1,5 @@
 # Overview
-This project was originally inspired by [Packard Bell Mini], but I didn't like the idea of wasting resources on a full installation of Windows. DOSBox and ScummVM were written for cross platform compatibility, surely this should be possible on a barebones Linux install! Unfortunately, finding information on this topic yielded guides that were either missing information or make less than secure changes to the underlying OS.
+This project was originally inspired by [Packard Bell Mini](https://molten.pw/packard.htm), but I didn't like the idea of wasting resources on a full installation of Windows. DOSBox and ScummVM were written for cross platform compatibility, surely this should be possible on a barebones Linux install! Unfortunately, finding information on this topic yielded guides that were either missing information or make less than secure changes to the underlying OS. [Dosbian-X](https://github.com/weese/dosbian-x/) is closer to what I was wanting, but the [original author](https://cmaiolino.wordpress.com/dosbian) seems to be charging donations for what appears to be a `dialog` script (no bueno!).
 
 # Debian Installation
 
@@ -135,7 +135,7 @@ dosbox ALL=(ALL) NOPASSWD: /sbin/halt, /sbin/poweroff, /sbin/reboot, /sbin/shutd
 **#**`echo FRAMEBUFFER=y > /etc/initramfs-tools/conf.d/splash`  
 **#**`exit`  
 **#**`sudo plymouth-set-default-theme -R bgrt`  
-**TODO: GRUB is not flicker free in this setup, black screen present during load.**
+**TODO: GRUB is not flicker free in this setup, black screen present during load. [Arch Linux Silent Boot](https://wiki.archlinux.org/title/Silent_boot)**
 * Prepare profile for Openbox:  
 **#**`echo 'exec openbox-session' > ~/.xsession`  
 **#**`mkdir -p ~/.config/openbox`  
@@ -237,8 +237,23 @@ curl -LJO --output-dir ~/ https://github.com/aroenai/wyse-dosbox/raw/main/script
 chmod +x ~/menu.sh
 ```
 
+# Wi-Fi Configuration
+**TODO: Complete section referencing information in [Debian Wiki WiFi](https://wiki.debian.org/WiFi/HowToUse#IWCtl)**
+
+# Bluetooth Configuration
+**TODO: Haven't been able to configure Bluetooth on this hardware using anything other than [RetroPie's setup script](https://github.com/RetroPie/RetroPie-Setup/).**
+
+# Creating Floppy Images
+**TODO: Script/menu option, stub section for now...**
+``` shell
+dd bs=512 count=2880 if=/dev/zero of=~/floppy/imagefile.img
+mkfs.msdos -C ~/floppy/imagefile.img 1440
+sudo mkdir /mnt/floppy1
+sudo mount -o loop ~/floppy/imagefile.img /mnt/floppy1/
+sudo umount /mnt/floppy1/
+```
+
 ---
-[Packard Bell Mini]: https://molten.pw/packard.htm
 [Install Debian on Dell Wyse 3040]: https://wiki.debian.org/InstallingDebianOn/Dell/Wyse%203040
 [amd64 netboot image]: https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/
 [Install Debian 12 (Bookworm) on an F2FS Partition]: https://howtos.davidsebek.com/debian-f2fs-installer.html
