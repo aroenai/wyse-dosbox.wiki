@@ -23,7 +23,8 @@ Choose **All files in one partition (recommended for new users)**, but do not wr
 * Select **Finish partitioning and write changes to disk**, choose **Yes** to confirm
 * Choose **Execute a shell** from the main menu
 * Execute **#**`df -hT` and make note of all 3 mount point paths for `/target`, `/target/boot`, and `/target/boot/efi`  
-*(Easiest to take a photo for later reference)*
+*(Easiest to take a photo for later reference)*  
+**It's possible `/target/boot/efi` may be mounted as a partition on `/dev/mmcblk0`, you may want to correct this to your external USB drive later**
 * Unmount the 2 nested mount points in order, ie.  
 **#**`umount /target/boot/efi`  
 **#**`umount /target/boot`
@@ -55,7 +56,7 @@ Save the file with **Ctrl-O** and close with **Ctrl-X**
 **#**`sed -i "s/newuuid/$(blkid -s UUID -o value /dev/sdxY)/" /target/etc/fstab`
 * Validate the new value was written:  
 **#**`cat /target/etc/fstab`
-* Mount the remaining partitions to `/target`:  
+* Mount the remaining partitions to `/target` (substituting `/dev/sdxY` for the values previously noted, ex. `/dev/sdb2` and `/dev/sdb1`) :  
 **#**`mount /dev/sdxY /target/boot`  
 **#**`mount -o umask=0077 /dev/sdxY /target/boot/efi`
 * Verify the partitions are mounted to the correct locations with **#**`df -hT` and **#**`exit` when complete to return to the Debian setup
