@@ -207,7 +207,7 @@ sudo strip /usr/local/bin/scummvm
 
 # Build and install IPXBox
 These instructions are taken from the [IPXBox Github](https://github.com/fragglet/ipxbox/blob/master/HOWTO.md). This page may have more up to date information, this section is only intended for reference.  
-**TODO: This section is incomplete, I have not run or setup this software.
+**TODO: This section is incomplete, I have not run or setup this software.**
 
 ## Get the IPXBox sources
 
