@@ -236,6 +236,17 @@ A copy of this file can be found here: [menu.sh](../blob/main/scripts/menu.sh)
 curl -LJO --output-dir ~/ https://github.com/aroenai/wyse-dosbox/raw/main/scripts/menu.sh
 chmod +x ~/menu.sh
 ```
+**#**`nano ~/.profile`  
+Add the following to the end:
+``` shell
+# DOSBox menu preparation
+# Comment the next line to launch the last opened app instead
+echo dosbox > $HOME/._openapp
+if [ $(tty) == "/dev/tty1" ]; then
+    startx -- >/dev/null 2>&1
+    ./menu.sh
+fi
+```
 
 # Wi-Fi Configuration
 **TODO: Complete section referencing information in [Debian Wiki WiFi](https://wiki.debian.org/WiFi/HowToUse#IWCtl)**
