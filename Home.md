@@ -205,6 +205,28 @@ sudo make install
 sudo strip /usr/local/bin/scummvm
 ```
 
+# Build and install IPXBox
+These instructions are taken from the [IPXBox Github](https://github.com/fragglet/ipxbox/blob/master/HOWTO.md). This page may have more up to date information, this section is only intended for reference.  
+**TODO: This section is incomplete, I have not run or setup this software.
+
+## Get the IPXBox sources
+
+Install the Debian dependencies:
+``` shell
+sudo apt install golang libpcap-dev -y
+```
+
+## Compile and install IPXBox
+
+This example assumes the repository was cloned into `~/go`, adjust any commands to suite your needs.
+``` shell
+mkdir ~/go
+cd ~/go
+export GOPATH=$HOME/go
+go get github.com/fragglet/ipxbox
+go build github.com/fragglet/ipxbox
+```
+
 # Setup the boot menu
 Normally the system will boot straight into DOSBox, this menu will appear once `exit` is typed at the DOSBox prompt.
 
