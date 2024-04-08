@@ -122,7 +122,7 @@ Type=idle
 * Give the **dosbox** account permissions to shutdown and restart without password prompts:  
 **#**`sudo nano /etc/sudoers.d/powerctl`  
 ``` shell
-dosbox ALL=(ALL) NOPASSWD: /sbin/poweroff, /sbin/reboot, /sbin/shutdown
+dosbox ALL=(ALL) NOPASSWD: /sbin/halt, /sbin/poweroff, /sbin/reboot, /sbin/shutdown
 ```
 
 **#**`sudo chmod 0440 /etc/sudoers.d/powerctl`  
