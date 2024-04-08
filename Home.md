@@ -208,7 +208,7 @@ sudo strip /usr/local/bin/scummvm
 # Setup the boot menu
 Normally the system will boot straight into DOSBox, this menu will appear once `exit` is typed at the DOSBox prompt.
 
-A copy of this file can be found here: [menu.sh](../../blob/main/scripts/menu.sh)
+A copy of this file can be found here: [menu.sh](../blob/main/scripts/menu.sh)
 
 ``` shell
 curl -LJO --output-dir ~/ https://github.com/aroenai/wyse-dosbox/raw/main/scripts/menu.sh
