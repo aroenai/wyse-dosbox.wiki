@@ -106,7 +106,7 @@ Modify `quiet_boot="0"` to `quiet_boot="1"`
 Update the GRUB loader:  
 **#**`sudo update-grub`
 * Install dependencies:  
-**#**`sudo apt install git xorg xinit dbus-x11 plymouth plymouth-themes alsa-utils dialog openbox python3-xdg xdg-utils samba cifs-utils curl -y`
+**#**`sudo apt install git xorg xinit dbus-x11 plymouth plymouth-themes alsa-utils dialog openbox python3-xdg xdg-utils samba cifs-utils curl wsdd2 -y`
 * Allow changes to ALSA:  
 **#**`sudo usermod -a -G audio dosbox`
 * Configure automatic login:  
@@ -246,6 +246,32 @@ if [ $(tty) == "/dev/tty1" ]; then
     startx -- >/dev/null 2>&1
     ./menu.sh
 fi
+```
+
+# Samba Configuration
+Modify the Samba configuration to allow connectivity from Windows 10/11 and create the Dosbox home folder share.
+
+``` shell
+sudo nano /etc/samba/smb.conf
+```
+
+Add the following text after `[Global]`:
+``` shell
+min protocol = SMB2
+```
+
+Add the following to the end of the file:
+``` shell
+[dosbox]
+path = /home/dosbox
+browsable = yes
+valid users = dosbox
+read only = no
+```
+Restart the Samba services, and add the dosbox user to the Samba users list.
+``` shell
+sudo samba restart
+sudo smbpasswd -a dosbox
 ```
 
 # Wi-Fi Configuration
