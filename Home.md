@@ -229,7 +229,7 @@ go get github.com/fragglet/ipxbox
 go build github.com/fragglet/ipxbox
 ```
 
-# Setup the boot menu
+# Create the auto-start menu
 Normally the system will boot straight into DOSBox, this menu will appear once `exit` is typed at the DOSBox prompt.
 
 A copy of this file can be found here: [menu.sh](../blob/main/scripts/menu.sh)
