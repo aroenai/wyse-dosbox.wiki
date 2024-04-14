@@ -176,6 +176,8 @@ meson compile -C build
 cd ./build
 sudo meson install
 sudo strip /usr/local/bin/dosbox
+dosbox -editconf cat >> /dev/null
+sed -i "s/fullscreen=false/fullscreen=true/g" ~/.config/dosbox/dosbox-staging.conf
 ```
 
 # Build and install ScummVM
