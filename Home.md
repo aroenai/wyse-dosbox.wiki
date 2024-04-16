@@ -276,6 +276,22 @@ sudo samba restart
 sudo smbpasswd -a dosbox
 ```
 
+Setup WSDD2 to advertise the Samba shares:
+``` shell
+sudo nano /etc/ufw/applications.d/wsdd
+```
+
+``` shell
+[wsdd]
+title=Windows Services Discovery Protocol
+description=Used to announce Linux Hosts to Win7+ computers while network browsing in their File Managers.
+ports=3702/udp|5357/tcp
+```
+Enable the service:
+``` shell
+sudo ufw allow wsdd
+```
+
 # Wi-Fi Configuration
 **TODO: Complete section referencing information in [Debian Wiki WiFi](https://wiki.debian.org/WiFi/HowToUse#IWCtl)**
 
