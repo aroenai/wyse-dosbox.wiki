@@ -248,9 +248,9 @@ sudo apt install ccache build-essential libasound2-dev libatomic1 libpng-dev lib
 This example assumes the repository was cloned into `~/dosbox-staging`, adjust any commands to suite your needs.
 ``` shell
 cd ~/dosbox-staging
-CCACHE_COMPRESS=true
-CCACHE_COMPRESSLEVEL=6
-CCACHE_SLOPPINESS="pch_defines,time_macros"
+export CCACHE_COMPRESS=true
+export CCACHE_COMPRESSLEVEL=6
+export CCACHE_SLOPPINESS="pch_defines,time_macros"
 meson setup build
 meson compile -C build
 cd ./build
