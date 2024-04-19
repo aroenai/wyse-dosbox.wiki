@@ -26,39 +26,65 @@ Choose **All files in one partition (recommended for new users)**, but do not wr
 *(Easiest to take a photo for later reference)*  
 **It's possible `/target/boot/efi` may be mounted as a partition on `/dev/mmcblk0`, you may want to correct this to your external USB drive later**
 * Unmount the 2 nested mount points in order, ie.  
-**#**`umount /target/boot/efi`  
-**#**`umount /target/boot`
+``` shell
+umount /target/boot/efi
+umount /target/boot
+```
 * Backup the contents of the `/` partition to the Debian installer's tmpfs for later restore (it's only about 44 KB of data)  
-**#**`cp -a /target /target-copy`
+``` shell
+cp -a /target /target-copy
+```
 * Unmount the original `/target` mount point (the `/` partition)  
-**#**`umount /target`
+``` shell
+umount /target
+```
 * Install the `f2fs-tools-udeb` package for access to `mkfs.f2fs` from the Debian installer  
-**#**`anna-install f2fs-tools-udeb`
+``` shell
+anna-install f2fs-tools-udeb
+```
 * Format the `/` partition as F2FS (substitute `/dev/sdxY` with the identifier for `/target` noted previously):  
-**#**`mkfs.f2fs -f -O extra_attr,inode_checksum,sb_checksum,compression /dev/sdxY`
+``` shell
+mkfs.f2fs -f -O extra_attr,inode_checksum,sb_checksum,compression /dev/sdxY
+```
 * Mount the new F2FS partition as `/target`  
-**#**`mount -t f2fs -o compress_algorithm=zstd:6,compress_chksum,lazytime /dev/sdxY /target`
-<br><br>If the `f2fs-modules` component was not loaded previously, this command will fail. Fix it with:  
-**#**`anna-install f2fs-modules`  
-**#**`depmod`  
-**#**`modprobe f2fs`
+``` shell
+mount -t f2fs -o compress_algorithm=zstd:6,compress_chksum,lazytime /dev/sdxY /target
+```
+If the `f2fs-modules` component was not loaded previously, this command will fail. Fix it with:  
+``` shell
+anna-install f2fs-modules
+depmod
+modprobe f2fs
+```
 * Restore the previous backup of `/target` (note the period is important!):  
-**#**`cp -a /target-copy/. /target`
+``` shell
+cp -a /target-copy/. /target
+```
 * Update the contents of `/etc/fstab` to mount the partition's new UUID:  
-**#**`nano /target/etc/fstab`
-<br><br>Replace the previous UUID with temporary text (ie. `UUID=newuuid` )  
+``` shell
+nano /target/etc/fstab
+```
+Replace the previous UUID with temporary text (ie. `UUID=newuuid` )  
 Replace the previous partition type with f2fs (ie. `ext4` -> `f2fs` )  
 Replace the previous partition options (`errors=remount-ro`) with `rw,compress_algorithm=zstd:6,compress_chksum,lazytime`
 <br><br>An example line may look like:  
-`UUID=newuuid    /    f2fs    rw,compress_algorithm=zstd:6,compress_chksum,lazytime    0    1`  
+``` shell
+UUID=newuuid    /    f2fs    rw,compress_algorithm=zstd:6,compress_chksum,lazytime    0    1
+```
 Save the file with **Ctrl-O** and close with **Ctrl-X**
 * Replace the temporary `UUID=` entry with the new partition value:  
-**#**`sed -i "s/newuuid/$(blkid -s UUID -o value /dev/sdxY)/" /target/etc/fstab`
+``` shell
+sed -i "s/newuuid/$(blkid -s UUID -o value /dev/sdxY)/" /target/etc/fstab
+```
 * Validate the new value was written:  
-**#**`cat /target/etc/fstab`
+``` shell
+cat /target/etc/fstab
+```
 * Mount the remaining partitions to `/target` (substituting `/dev/sdxY` for the values previously noted, ex. `/dev/sdb2` and `/dev/sdb1`) :  
-**#**`mount /dev/sdxY /target/boot`  
-**#**`mount -o umask=0077 /dev/sdxY /target/boot/efi`
+``` shell
+mount /dev/sdxY /target/boot
+mount -o umask=0077 /dev/sdxY /target/boot/efi
+```
 * Verify the partitions are mounted to the correct locations with **#**`df -hT` and **#**`exit` when complete to return to the Debian setup
 * Complete the setup steps for **Install the base system**, **Configure the package manager**, and **Select and install software**. Clear selections for any desktop environments and only select `SSH server` and `standard system utilities`.
 * Under **Install the GRUB boot loader**, select **Yes** when prompted to **Force GRUB installation to the EFI removable media path**.
@@ -67,51 +93,77 @@ Save the file with **Ctrl-O** and close with **Ctrl-X**
 # Dell Wyse 3040 Hardware Specific
 
 * Install the drivers for the front 3.5 mm audio jack:  
-**#**`sudo apt install firmware-intel-sound`
+``` shell
+sudo apt install firmware-intel-sound
+```
 * Resolve issues with HSUART DMA hangs on shutdown or restart:  
-**#**`sudo nano /etc/modprobe.d/wyse_blacklist.conf`
+``` shell
+sudo nano /etc/modprobe.d/wyse_blacklist.conf
+```
 ``` shell
 blacklist dw_dmac_core
 install dw_dmac /bin/true
 install dw_dmac_core /bin/true
 ```
 * Reload the systemd modules:  
-**#**`sudo systemctl restart systemd-modules-load.service`
+``` shell
+sudo systemctl restart systemd-modules-load.service
+```
 * Update the `initramfs`:  
-**#**`sudo update-initramfs -u`
+``` shell
+sudo update-initramfs -u
+```
 * Reboot to confirm the hang issues are not present:  
-**#**`sudo reboot`
+``` shell
+sudo reboot
+```
 
 # Debian Post Install Setup
 
 * Install any missing updates:  
-**#**`sudo apt update && sudo apt upgrade -y`
+``` shell
+sudo apt update && sudo apt upgrade -y
+```
 * Complete F2FS configuration and quiet boot:  
-**#**`sudo apt install f2fs-tools`  
-**#**`sudo nano /etc/defaults/grub`  
+``` shell
+sudo apt install f2fs-tools
+sudo nano /etc/defaults/grub
+```
 Update the following values:
 ``` shell
 GRUB_TIMEOUT=0
 GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3 udev.log_level=3 rootflags=atgc splash"
 ```
 
-**#**`sudo nano /etc/fstab`  
+``` shell
+sudo nano /etc/fstab
+```
 Update the `/` f2fs options line to include `atgc,gc_merge`, ie.
 ``` shell
 compress_algorithm=zstd:6,compress_chksum,atgc,gc_merge,lazytime
 ```
 
-**#**`sudo nano /etc/grub.d/10_linux`  
+``` shell
+sudo nano /etc/grub.d/10_linux
+```
 Modify `quiet_boot="0"` to `quiet_boot="1"`  
 Update the GRUB loader:  
-**#**`sudo update-grub`
+``` shell
+sudo update-grub
+```
 * Install dependencies:  
-**#**`sudo apt install git xorg xinit dbus-x11 plymouth plymouth-themes alsa-utils dialog openbox python3-xdg xdg-utils samba cifs-utils curl wsdd2 -y`
+``` shell
+sudo apt install git xorg xinit dbus-x11 plymouth plymouth-themes alsa-utils dialog openbox python3-xdg xdg-utils samba cifs-utils curl wsdd2 ufw -y
+```
 * Allow changes to ALSA:  
-**#**`sudo usermod -a -G audio dosbox`
+``` shell
+sudo usermod -a -G audio dosbox
+```
 * Configure automatic login:  
-**#**`sudo mkdir /etc/systemd/system/getty@tty1.service.d`  
-**#**`sudo nano /etc/systemd/system/getty@tty1.service.d/override.conf`  
+``` shell
+sudo mkdir /etc/systemd/system/getty@tty1.service.d
+sudo nano /etc/systemd/system/getty@tty1.service.d/override.conf
+``` 
 ``` shell
 [Service]
 ExecStart=
@@ -119,33 +171,61 @@ ExecStart=-/sbin/agetty --skip-login --nonewline --noissue --autologin dosbox %I
 Type=idle
 ```
 * Disable Message of the day:  
-**#**`touch ~/.hushlogin`
+``` shell
+touch ~/.hushlogin
+```
 * Give the **dosbox** account permissions to shutdown and restart without password prompts:  
-**#**`sudo nano /etc/sudoers.d/powerctl`  
+``` shell
+sudo nano /etc/sudoers.d/powerctl
+```
 ``` shell
 dosbox ALL=(ALL) NOPASSWD: /sbin/halt, /sbin/poweroff, /sbin/reboot, /sbin/shutdown
 ```
 
-**#**`sudo chmod 0440 /etc/sudoers.d/powerctl`  
-**#**`sudo visudo -c`
+``` shell
+sudo chmod 0440 /etc/sudoers.d/powerctl
+sudo visudo -c
+```
 * Disable GDM from running at boot:  
-**#**`sudo systemctl set-default multi-user`
+``` shell
+sudo systemctl set-default multi-user
+```
 * Setup Plymouth:  
-**#**`sudo -i`  
-**#**`echo FRAMEBUFFER=y > /etc/initramfs-tools/conf.d/splash`  
-**#**`exit`  
-**#**`sudo plymouth-set-default-theme -R bgrt`  
+``` shell
+sudo -i
+echo FRAMEBUFFER=y > /etc/initramfs-tools/conf.d/splash
+exit
+sudo plymouth-set-default-theme -R bgrt
+```
 **TODO: GRUB is not flicker free in this setup, black screen present during load. [Arch Linux Silent Boot](https://wiki.archlinux.org/title/Silent_boot)**
 * Prepare profile for Openbox:  
-**#**`echo 'exec openbox-session' > ~/.xsession`  
-**#**`mkdir -p ~/.config/openbox`  
-**#**`nano ~/.config/openbox/autostart`  
+``` shell
+echo 'exec openbox-session' > ~/.xsession
+mkdir -p ~/.config/openbox
+nano ~/.config/openbox/autostart
+```
 ``` shell
 _openapp=`cat "$HOME/._openapp"`
 if [ ! -z ${_openapp} ]; then
   $_openapp
   openbox --exit
 fi
+```
+Customize Openbox options:
+``` shell
+cp /etc/xdg/openbox/rc.xml $HOME/.config/openbox/rc.xml
+cat << EOF > /tmp/rc.xml.applications
+    <application class="*">
+        <fullscreen>yes</fullscreen>
+        <iconic>no</iconic>
+        <layer>below</layer>
+        <decor>no</decor>
+        <maximized>true</maximized>
+    </application>
+EOF
+sed -i '/<applications>/r /tmp/rc.xml.applications' $HOME/.config/openbox/rc.xml
+rm /tmp/rc.xml.applications
+sed -e 's/<keepBorder>yes<\/keepBorder>/<keepBorder>no<\/keepBorder>/g' -i $HOME/.config/openbox/rc.xml
 ```
 
 # Build and install DOSBox-Staging
