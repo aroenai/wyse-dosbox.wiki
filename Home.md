@@ -285,6 +285,15 @@ make clean
 make -j6
 sudo make install
 sudo strip /usr/local/bin/scummvm
+mkdir -p ~/.config/scummvm
+nano ~/.config/scummvm/scummvm.ini
+```
+``` shell
+[scummvm]
+gui_browser_native=false
+gfx_mode=opengl
+fullscreen=true
+aspect_ratio=true
 ```
 
 # Build and install IPXBox
