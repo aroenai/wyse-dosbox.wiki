@@ -331,9 +331,9 @@ chmod +x ~/menu.sh
 Add the following to the end:
 ``` shell
 # DOSBox menu preparation
-# Comment the next line to launch the last opened app instead
-echo dosbox > $HOME/._openapp
 if [ $(tty) == "/dev/tty1" ]; then
+    # Comment the next line to launch the last opened app instead
+    echo dosbox > $HOME/._openapp
     startx -- >/dev/null 2>&1
     ./menu.sh
 fi
