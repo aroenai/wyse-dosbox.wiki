@@ -257,7 +257,10 @@ cd ./build
 sudo meson install
 sudo strip /usr/local/bin/dosbox
 dosbox -editconf cat >> /dev/null
-sed -i "s/fullscreen=false/fullscreen=true/g" ~/.config/dosbox/dosbox-staging.conf
+sed -i "/^fullscreen[[:blank:]]*=/s/=.*/= true/" ~/.config/dosbox/dosbox-staging.conf
+sed -i "/^mouse_capture[[:blank:]]*=/s/=.*/= onstart/" ~/.config/dosbox/dosbox-staging.conf
+sed -i "/^mouse_middle_release[[:blank:]]*=/s/=.*/= false/" ~/.config/dosbox/dosbox-staging.conf
+sed -i "/^mididevice[[:blank:]]*=/s/=.*/= fluidsynth/" ~/.config/dosbox/dosbox-staging.conf
 ```
 
 # Build and install ScummVM
