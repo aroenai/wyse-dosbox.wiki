@@ -393,6 +393,19 @@ sudo ufw allow wsdd
 # Creating Floppy Images
 **TODO: Script/menu option, stub section for now...**
 ``` shell
+sudo apt install mtools
+
+# https://linux.die.net/man/1/mformat
+# 360 KB Floppy
+mformat -C -i ~/floppy/imagefile.img -t 40 -h 2 -n 9
+
+# 1.44 MB Floppy
+mformat -C -i ~/floppy/imagefile.img -t 80 -h 2 -n 18
+
+mdir -i ~/floppy/imagefile.img
+mcopy -i ~/floppy/imagefile.img $file ::/
+
+# Old
 dd bs=512 count=2880 if=/dev/zero of=~/floppy/imagefile.img
 mkfs.msdos -C ~/floppy/imagefile.img 1440
 sudo mkdir /mnt/floppy1
