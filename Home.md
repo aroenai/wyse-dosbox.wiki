@@ -395,7 +395,7 @@ sudo ufw allow wsdd
 ``` shell
 sudo apt install mtools
 
-# https://linux.die.net/man/1/mformat
+# https://www.gnu.org/software/mtools/manual/mtools.html
 # 360 KB Floppy
 mformat -C -i ~/floppy/imagefile.img -t 40 -h 2 -n 9
 
