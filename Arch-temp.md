@@ -178,8 +178,28 @@
    # echo "LANG=en_US.UTF-8" > /etc/locale.conf
 
    # echo "<i>yourhostname</i>" > /etc/hostname
-   # hostname=$(cat /etc/hostname) && echo -e "  127.0.0.1 $hostname\n  ::1       $hostname\n  127.0.1.1 $hostname" >> /etc/hosts
+   # echo -e "  127.0.0.1 localhost\n  ::1       localhost\n  127.0.1.1 $(cat /etc/hostname)" >> /etc/hosts
    # cat /etc/hosts
+
+   # useradd -m -G wheel -s /bin/bash arch
+   # passwd arch
+   # EDITOR=nano visudo
+   ; uncomment the "%wheel ALL=(ALL:ALL) ALL" line
+   </pre>
+   </dd></d1>
+3. Install systemd-boot
+   <d1><dd>
+   <pre>
+   # pacman -S efifs
+   # mkdir /boot/efi/EFI/systemd/drivers/
+   ; Only ext2_x64.efi needed?
+   # cp /usr/lib/efifs-x64/* /boot/efi/EFI/systemd/drivers/
+   # bootctl --esp-path=/efi --boot-path=/boot install
+   # cp /usr/share/systemd/bootctl/arch.conf /boot/loader/entries/arch.conf
+   # sed -i "s/PARTUUID=XXXX/UUID=$(blkid -s UUID -o value /dev/<i>root_partition</i>)/" /boot/loader/entries/arch.conf
+   # nano /boot/loader/entries/arch.conf
+   ; set rootfstype to ext4, add rw quiet splash to the end of options
+   # mkinitcpio -P
    </pre>
    </dd></d1>
 
