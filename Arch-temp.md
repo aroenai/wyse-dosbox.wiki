@@ -65,35 +65,121 @@
    Command (m for help): <b>n</b>
    Partition number (1-128, default 1): <b>&lt;ENTER&crarr;&gt;</b>
    First sector (..., default 2048): <b>&lt;ENTER&crarr;&gt;</b>
-   &nbsp;<i>; Specify the size of the partition, use + notation and unit size (ie. K,M,G,T,P)
+   &nbsp;&nbsp;<i>; Specify the size of the partition, use + notation and unit size (ie. K,M,G,T,P)
    Last sector ...: <b>+100M</b>
+   &nbsp;&nbsp;<i>; Change the partition type to uefi</i>
+   Command (m for help): <b>t</b>
+   Partition number (1, default 1): <b>1</b>
+   Partion type or alias (type L to list all): <b>uefi</b>
 
    <i>; Create a new XBOOTLDR partition</i>
    Command (m for help): <b>n</b>
-   Partition number (1-128, default 2): <b>&lt;ENTER&crarr;&gt;</b>
+   Partition number (2-128, default 2): <b>&lt;ENTER&crarr;&gt;</b>
    First sector (..., default ...): <b>&lt;ENTER&crarr;&gt;</b>
-   &nbsp;<i>; Specify the size of the partition, use + notation and unit size (ie. K,M,G,T,P)
+   &nbsp;&nbsp;<i>; Specify the size of the partition, use + notation and unit size (ie. K,M,G,T,P)
    Last sector ...: <b>+1G</b>
+   &nbsp;&nbsp;<i>; Change the partition type to xbootldr</i>
+   Command (m for help): <b>t</b>
+   Partition number (1-2, default 2): <b>2</b>
+   Partion type or alias (type L to list all): <b>xbootldr</b>
 
    <i>; Create a new SWAP partition</i>
    Command (m for help): <b>n</b>
-   Partition number (1-128, default 3): <b>&lt;ENTER&crarr;&gt;</b>
+   Partition number (3-128, default 3): <b>&lt;ENTER&crarr;&gt;</b>
    First sector (..., default ...): <b>&lt;ENTER&crarr;&gt;</b>
-   &nbsp;<i>; Specify the size of the partition, use + notation and unit size (ie. K,M,G,T,P)
+   &nbsp;&nbsp;<i>; Specify the size of the partition, use + notation and unit size (ie. K,M,G,T,P)
    Last sector ...: <b>+4G</b>
-
-   <i>; Specify the partition types</i>
-   Command (m for help): <b>t</b>
-   Partition number (1-3, default 1): <b>1</b>
-   Partion type or alias (type L to list all): <b>uefi</b>
-
-   Command (m for help): <b>t</b>
-   Partition number (1-3, default 2): <b>2</b>
-   Partion type or alias (type L to list all): <b>xbootldr</b>
-
+   &nbsp;&nbsp;<i>; Change the partition type to swap</i>
    Command (m for help): <b>t</b>
    Partition number (1-3, default 3): <b>3</b>
    Partion type or alias (type L to list all): <b>swap</b>
+
+   <i>; Setup the Root partition</i>
+   Command (m for help): <b>n</b>
+   Partition number (4-128, default 4): <b>&lt;ENTER&crarr;&gt;</b>
+   First sector (..., default ...): <b>&lt;ENTER&crarr;&gt;</b>
+   &nbsp;&nbsp;<i>; Specify the size of the partition, use + notation and unit size (ie. K,M,G,T,P)
+   Last sector ...: <b>+30G</b>
+   &nbsp;&nbsp;<i>; Change the partition type to Linux root (x86-64)</i>
+   Command (m for help): <b>t</b>
+   Partition number (1-4, default 4): <b>4</b>
+   &nbsp;&nbsp;<i>; Linux root value may change, L to list all, scroll with arrow keys, q to exit list
+   Partion type or alias (type L to list all): <b>23</b>
+
+   <i>; Setup the Home partition</i>
+   Command (m for help): <b>n</b>
+   Partition number (5-128, default 5): <b>&lt;ENTER&crarr;&gt;</b>
+   First sector (..., default ...): <b>&lt;ENTER&crarr;&gt;</b>
+   &nbsp;&nbsp;<i>; Specify the size of the partition, use + notation and unit size (ie. K,M,G,T,P)
+   Last sector ...: <b>&lt;ENTER&crarr;&gt;</b>
+   &nbsp;&nbsp;<i>; Change the partition type to Home</i>
+   Command (m for help): <b>t</b>
+   Partition number (1-5, default 5): <b>5</b>
+   Partion type or alias (type L to list all): <b>home</b>
+
+   <i>; Preview the changes to write to the disk, verify all partitions are present and the correct type</i>
+   Command (m for help): <b>p</b>
+
+   <i>; Write the changes to disk</i>
+   Command (m for help): <b>w</b>
+   </pre>
+   </dd></d1>
+3. Format partitions
+   <d1><dd>
+   <pre>
+   <i>; Verify the partition device names</i>
+   # fdisk -l
+
+   # mkfs.fat -F 32 /dev/<i>efi_system_partition</i>
+   # mkfs -t ext4 /dev/<i>extended_boot_partition</i>
+   # mkswap /dev/<i>swap_partition</i>
+   # mkfs -t ext4 /dev/<i>root_partition</i>
+   # mkfs -t ext4 /dev/<i>home_partition</i>
+   </pre>
+   </dd></d1>
+4. Mount partitions
+   <d1><dd>
+   <pre>
+   <i>; Enable the swap partition</i>
+   # swapon /dev/<i>swap_partition</i>
+
+   <i>; Mount the root partition</i>
+   # mount /dev/<i>root_partition</i> /mnt
+
+   <i>; Mount the EFI and extended boot loader partitions</i>
+   # mount --mkdir /dev/<i>efi_system_partition</i> /mnt/efi
+   # mount --mkdir /dev/<i>extended_boot_partition</i> /mnt/boot
+
+   <i>; Mount the home partition</i>
+   # mount --mkdir /dev/<i>home_partition</i> /mnt/home
+   </pre>
+   </dd></d1>
+
+## Base system setup
+1. Install the base packages
+   <d1><dd>
+   <pre>
+   # pacstrap -K /mnt base linux linux-firmware sudo nano
+   # genfstab -U /mnt >> /mnt/etc/fstab
+   </pre>
+   </dd></d1>
+2. Configure the new system
+   <d1><dd>
+   <pre>
+   # arch-chroot /mnt
+
+   # timedatectl list-timezones | grep "<i>region</i>"
+   # ln -sf /usr/share/zoneinfo/<i>Region</i>/<i>City</i> /etc/localtime
+   # hwclock --systohc
+
+   # cat /etc/locale.gen | grep "en_US"
+   # sed -i "/en_US.UTF-8/s/^#//g" /etc/locale.gen
+   # locale-gen
+   # echo "LANG=en_US.UTF-8" > /etc/locale.conf
+
+   # echo "<i>yourhostname</i>" > /etc/hostname
+   # hostname=$(cat /etc/hostname) && echo -e "  127.0.0.1 $hostname\n  ::1       $hostname\n  127.0.1.1 $hostname" >> /etc/hosts
+   # cat /etc/hosts
    </pre>
    </dd></d1>
 
