@@ -136,11 +136,16 @@
    ; Swap          - sdb3
    ; Root          - sdb4
    ; Home          - sdb5
-   # mkfs.fat -F 32 /dev/<i>sdb1</i>
-   # mkfs -t ext4 /dev/<i>sdb2</i>
-   # mkswap /dev/<i>sdb3</i>
-   # mkfs -t ext4 /dev/<i>sdb4</i>
-   # mkfs -t ext4 /dev/<i>sdb5</i>
+
+   # mkfs.fat -F 32 -n "ESP" /dev/<i>sdb1</i>
+
+   # mkfs.ext4 -L "XBOOTLDR" -O fast_commit /dev/<i>sdb2</i>
+
+   # mkswap -L "Swap" /dev/<i>sdb3</i>
+
+   # mkfs.ext4 -L "Arch" -O fast_commit /dev/<i>sdb4</i>
+
+   # mkfs.ext4 -L "Home" -O fast_commit,casefold /dev/<i>sdb5</i>
    </pre>
    </dd></d1>
 4. Mount partitions
@@ -165,7 +170,7 @@
 1. Install the base packages
    <d1><dd>
    <pre>
-   # pacstrap -K /mnt base linux linux-firmware sudo nano
+   # pacstrap -K /mnt base base-devel linux linux-firmware sof-firmware sudo nano
    # genfstab -U /mnt >> /mnt/etc/fstab
    </pre>
    </dd></d1>
@@ -196,20 +201,34 @@
 3. Install systemd-boot
    <d1><dd>
    <pre>
-   # pacman -S efifs
+   ; Install EFI drivers and file system utilities for FAT, exFAT, and ext4
+   # pacman -S efifs dosfstools exfatprogs e2fsprogs
+
    # mkdir /boot/efi/EFI/systemd/drivers/
    ; Only ext2_x64.efi needed?
    # cp /usr/lib/efifs-x64/* /boot/efi/EFI/systemd/drivers/
+
+   ; Install the systemd-boot EFI loader
    # bootctl --esp-path=/efi --boot-path=/boot install
+
+   ; Add an entry for Arch Linux on the Extended Boot partition so we can specify Kernel parameters
    # cp /usr/share/systemd/bootctl/arch.conf /boot/loader/entries/arch.conf
-   ; Substitute sdb4 with your root partition
+
+   ; Replace sample text with the UUID for the Root volume to make it bootable, substitute sdb4 for your partition
    # sed -i "s/PARTUUID=XXXX/UUID=$(blkid -s UUID -o value /dev/<i>sdb4</i>)/" /boot/loader/entries/arch.conf
+
    # nano /boot/loader/entries/arch.conf
    ; set rootfstype to ext4, add rw quiet splash to the end of options
+
    # mkinitcpio -P
+
+   # exit
+   # umount -R /mnt
+   # reboot
    </pre>
    </dd></d1>
 
 ---
 [Arch Linux Install Guide]: https://github.com/silentz/arch-linux-install-guide/blob/main/README.md
 [Modern Arch linux installation guide]: https://gist.github.com/mjkstra/96ce7a5689d753e7a6bdd92cdc169bae
+[Paru]: https://github.com/morganamilo/paru
