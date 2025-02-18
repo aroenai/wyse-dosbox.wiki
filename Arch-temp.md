@@ -130,28 +130,34 @@
    <i>; Verify the partition device names</i>
    # fdisk -l
 
-   # mkfs.fat -F 32 /dev/<i>efi_system_partition</i>
-   # mkfs -t ext4 /dev/<i>extended_boot_partition</i>
-   # mkswap /dev/<i>swap_partition</i>
-   # mkfs -t ext4 /dev/<i>root_partition</i>
-   # mkfs -t ext4 /dev/<i>home_partition</i>
+   ; Assuming you followed the order above with /dev/sdb:
+   ; EFI System    - sdb1
+   ; Extended Boot - sdb2
+   ; Swap          - sdb3
+   ; Root          - sdb4
+   ; Home          - sdb5
+   # mkfs.fat -F 32 /dev/<i>sdb1</i>
+   # mkfs -t ext4 /dev/<i>sdb2</i>
+   # mkswap /dev/<i>sdb3</i>
+   # mkfs -t ext4 /dev/<i>sdb4</i>
+   # mkfs -t ext4 /dev/<i>sdb5</i>
    </pre>
    </dd></d1>
 4. Mount partitions
    <d1><dd>
    <pre>
    <i>; Enable the swap partition</i>
-   # swapon /dev/<i>swap_partition</i>
+   # swapon /dev/<i>sdb3</i>
 
    <i>; Mount the root partition</i>
-   # mount /dev/<i>root_partition</i> /mnt
+   # mount /dev/<i>sdb4</i> /mnt
 
    <i>; Mount the EFI and extended boot loader partitions</i>
-   # mount --mkdir /dev/<i>efi_system_partition</i> /mnt/efi
-   # mount --mkdir /dev/<i>extended_boot_partition</i> /mnt/boot
+   # mount --mkdir /dev/<i>sdb1</i> /mnt/efi
+   # mount --mkdir /dev/<i>sdb2</i> /mnt/boot
 
    <i>; Mount the home partition</i>
-   # mount --mkdir /dev/<i>home_partition</i> /mnt/home
+   # mount --mkdir /dev/<i>sdb5</i> /mnt/home
    </pre>
    </dd></d1>
 
@@ -168,21 +174,21 @@
    <pre>
    # arch-chroot /mnt
 
-   # timedatectl list-timezones | grep "<i>region</i>"
-   # ln -sf /usr/share/zoneinfo/<i>Region</i>/<i>City</i> /etc/localtime
+   # timedatectl list-timezones | grep "<i><b>region</b></i>"
+   # ln -sf /usr/share/zoneinfo/<i><b>Region</b></i>/<i><b>City</b></i> /etc/localtime
    # hwclock --systohc
 
-   # cat /etc/locale.gen | grep "en_US"
-   # sed -i "/en_US.UTF-8/s/^#//g" /etc/locale.gen
+   # cat /etc/locale.gen | grep "<i><b>en_US</b></i>"
+   # sed -i "/<i><b>en_US.UTF-8</b></i>/s/^#//g" /etc/locale.gen
    # locale-gen
-   # echo "LANG=en_US.UTF-8" > /etc/locale.conf
+   # echo "LANG=<i><b>en_US.UTF-8</b></i>" > /etc/locale.conf
 
-   # echo "<i>yourhostname</i>" > /etc/hostname
+   # echo "<i><b>yourhostname</b></i>" > /etc/hostname
    # echo -e "  127.0.0.1 localhost\n  ::1       localhost\n  127.0.1.1 $(cat /etc/hostname)" >> /etc/hosts
    # cat /etc/hosts
 
-   # useradd -m -G wheel -s /bin/bash arch
-   # passwd arch
+   # useradd -m -G wheel -s /bin/bash <i><b>arch</b></i>
+   # passwd <i><b>arch</b></i>
    # EDITOR=nano visudo
    ; uncomment the "%wheel ALL=(ALL:ALL) ALL" line
    </pre>
@@ -196,7 +202,8 @@
    # cp /usr/lib/efifs-x64/* /boot/efi/EFI/systemd/drivers/
    # bootctl --esp-path=/efi --boot-path=/boot install
    # cp /usr/share/systemd/bootctl/arch.conf /boot/loader/entries/arch.conf
-   # sed -i "s/PARTUUID=XXXX/UUID=$(blkid -s UUID -o value /dev/<i>root_partition</i>)/" /boot/loader/entries/arch.conf
+   ; Substitute sdb4 with your root partition
+   # sed -i "s/PARTUUID=XXXX/UUID=$(blkid -s UUID -o value /dev/<i>sdb4</i>)/" /boot/loader/entries/arch.conf
    # nano /boot/loader/entries/arch.conf
    ; set rootfstype to ext4, add rw quiet splash to the end of options
    # mkinitcpio -P
