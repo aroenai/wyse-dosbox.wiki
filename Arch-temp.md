@@ -204,21 +204,22 @@
    ; Install EFI drivers and file system utilities for FAT, exFAT, and ext4
    # pacman -S efifs dosfstools exfatprogs e2fsprogs
 
-   # mkdir /boot/efi/EFI/systemd/drivers/
-   ; Only ext2_x64.efi needed?
-   # cp /usr/lib/efifs-x64/* /boot/efi/EFI/systemd/drivers/
-
    ; Install the systemd-boot EFI loader
    # bootctl --esp-path=/efi --boot-path=/boot install
+
+   # mkdir /efi/EFI/systemd/drivers
+   ; Only ext2_x64.efi needed?
+   # cp /usr/lib/efifs-x64/* /efi/EFI/systemd/drivers/
 
    ; Add an entry for Arch Linux on the Extended Boot partition so we can specify Kernel parameters
    # cp /usr/share/systemd/bootctl/arch.conf /boot/loader/entries/arch.conf
 
    ; Replace sample text with the UUID for the Root volume to make it bootable, substitute sdb4 for your partition
    # sed -i "s/PARTUUID=XXXX/UUID=$(blkid -s UUID -o value /dev/<i>sdb4</i>)/" /boot/loader/entries/arch.conf
+   # sed -i "/rootfstype=/s/XXXX/ext4/" /boot/loader/entries/arch.conf
 
    # nano /boot/loader/entries/arch.conf
-   ; set rootfstype to ext4, add rw quiet splash to the end of options
+   ; add rw quiet splash to the end of options
 
    # mkinitcpio -P
 
