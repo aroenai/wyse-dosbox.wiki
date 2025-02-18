@@ -221,7 +221,13 @@
    # nano /boot/loader/entries/arch.conf
    ; add rw quiet splash to the end of options
 
+   ; Is this needed?
    # mkinitcpio -P
+
+   # pacman -S dhcpcd networkmanager resolvconf
+   # systemctl enable dhcpcd
+   # systemctl enable NetworkManager
+   # systemctl enable systemd-resolved
 
    # exit
    # umount -R /mnt
